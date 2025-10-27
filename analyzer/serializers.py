@@ -16,6 +16,6 @@ class AnalyzedStringSerializer(serializers.ModelSerializer):
         ]
 
     def create(self, validated_data):
-        text = validated_data['text']
-        analyzed_data = analyze_string(text)
+        value = validated_data['value']
+        analyzed_data = analyze_string(value)
         return AnalyzedString.objects.create(**validated_data, **analyzed_data)

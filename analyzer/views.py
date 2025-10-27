@@ -1,12 +1,39 @@
-from django.http import HttpResponse, JsonResponse
 from rest_framework import generics, status
-from rest_framework.decorators import api_view
 from rest_framework.response import Response
+from rest_framework.decorators import api_view
+from django.http import HttpResponse
 from .models import AnalyzedString
 from .serializers import AnalyzedStringSerializer
+from .utils import analyze_string
 
+class StringListCreateView(generics.ListCreateAPIView):
+    queryset = AnalyzedString.objects.all()
+    serializer_class = AnalyzedStringSerializer
 
-# --- Home page ---
+@api_view(['GET'])
+def string_detail_view(request, value):
+    """
+    Retrieve a single analyzed string by its value.
+    """
+    try:
+        analyzed = AnalyzedString.objects.get(value=value)
+        serializer = AnalyzedStringSerializer(analyzed)
+        return Response(serializer.data, status=status.HTTP_200_OK)
+    except AnalyzedString.DoesNotExist:
+        return Response({'error': 'String not found'}, status=status.HTTP_404_NOT_FOUND)
+
+@api_view(['DELETE'])
+def delete_analyzed_string(request, value):
+    """
+    Delete an analyzed string by its value.
+    """
+    try:
+        analyzed = AnalyzedString.objects.get(value=value)
+        analyzed.delete()
+        return Response({'message': 'Deleted successfully'}, status=status.HTTP_200_OK)
+    except AnalyzedString.DoesNotExist:
+        return Response({'error': 'String not found'}, status=status.HTTP_404_NOT_FOUND)
+
 def home(request):
     return HttpResponse("""
         <html>
@@ -36,31 +63,3 @@ def home(request):
             </body>
         </html>
     """)
-
-
-# --- List & Create ---
-class StringListCreateView(generics.ListCreateAPIView):
-    queryset = AnalyzedString.objects.all()
-    serializer_class = AnalyzedStringSerializer
-
-
-# --- Detail view ---
-@api_view(['GET'])
-def string_detail_view(request, text_value):
-    try:
-        analyzed = AnalyzedString.objects.get(text=text_value)
-        serializer = AnalyzedStringSerializer(analyzed)
-        return Response(serializer.data)
-    except AnalyzedString.DoesNotExist:
-        return Response({'error': 'String not found'}, status=status.HTTP_404_NOT_FOUND)
-
-
-# --- Delete view ---
-@api_view(['DELETE'])
-def delete_string_view(request, text_value):
-    try:
-        analyzed = AnalyzedString.objects.get(text=text_value)
-        analyzed.delete()
-        return Response({'message': 'Deleted successfully'}, status=status.HTTP_200_OK)
-    except AnalyzedString.DoesNotExist:
-        return Response({'error': 'String not found'}, status=status.HTTP_404_NOT_FOUND)

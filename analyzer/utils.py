@@ -1,9 +1,17 @@
+# analyzer/utils.py
 import hashlib
 from collections import Counter
 
-def analyze_string(text):
+def analyze_string(text: str) -> dict:
+    """
+    Analyze the input string and return computed properties.
+    """
+    if not text:
+        text = ""
+
     clean_text = text.strip()
-    analysis = {
+
+    return {
         "length": len(clean_text),
         "is_palindrome": clean_text.lower() == clean_text[::-1].lower(),
         "unique_characters": len(set(clean_text)),
@@ -11,4 +19,3 @@ def analyze_string(text):
         "sha256_hash": hashlib.sha256(clean_text.encode()).hexdigest(),
         "character_frequency_map": dict(Counter(clean_text)),
     }
-    return analysis
