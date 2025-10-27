@@ -20,7 +20,8 @@ SECRET_KEY = os.getenv("SECRET_KEY", "django-insecure-default-key-for-dev")
 DEBUG = os.getenv("DEBUG", "False").lower() == "true"
 
 # Allow all Railway subdomains + localhost
-ALLOWED_HOSTS = ["127.0.0.1", "localhost", ".railway.app"]
+ALLOWED_HOSTS = ALLOWED_HOSTS = ["*", "127.0.0.1", "localhost"]
+
 
 # ---------------------------------------------------
 # Installed Apps
